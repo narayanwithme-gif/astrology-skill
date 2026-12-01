@@ -4,13 +4,18 @@
 Perturbs birth instant and reports whether Lagna / Navamsa / Dasamsa /
 Moon nakshatra-pada flip. Uses chart_engine.make_chart directly.
 """
-import argparse, importlib.util, json
+import argparse
+import importlib.util
+import json
 from datetime import timedelta
 from pathlib import Path
 
+
 def _load_engine(root):
     SPEC = importlib.util.spec_from_file_location("chart_engine", root / "scripts" / "chart_engine.py")
-    m = importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(m); return m
+    m = importlib.util.module_from_spec(SPEC)
+    SPEC.loader.exec_module(m)
+    return m
 
 def main():
     ap = argparse.ArgumentParser()
@@ -27,7 +32,8 @@ def main():
     s = {"western_houses": "P", "ayanamsha": "lahiri", "nodes": "mean", "dasha_year_days": 365.25, "aspect_orb_degrees": 6, **req.get("settings", {})}
     if isinstance(s.get("ayanamsha"), str):
         s["ayanamsha"] = s["ayanamsha"].lower()
-        if s["ayanamsha"] == "kp": s["ayanamsha"] = "krishnamurti"
+        if s["ayanamsha"] == "kp":
+            s["ayanamsha"] = "krishnamurti"
     modes = {"lahiri": swe.SIDM_LAHIRI, "raman": swe.SIDM_RAMAN, "krishnamurti": swe.SIDM_KRISHNAMURTI, "drik": swe.SIDM_TRUE_CITRA, "kp": swe.SIDM_KRISHNAMURTI}
     swe.set_sid_mode(modes[s["ayanamsha"]])
     lat, lon = b["latitude"], b["longitude"]
@@ -40,7 +46,8 @@ def main():
     base = sig(local.astimezone(eng.UTC))
     flips = {k: [] for k in base}
     for delta in range(-a.window_minutes, a.window_minutes + 1):
-        if delta == 0: continue
+        if delta == 0:
+            continue
         cur = sig(local.astimezone(eng.UTC) + timedelta(minutes=delta))
         for k in flips:
             if cur[k] != base[k]:
@@ -52,7 +59,9 @@ def main():
            "boundary_flips": {k: v for k, v in flips.items() if v},
            "agent_directive": ("BORDERLINE CUSP WARNING: do not assert rigid D9/D10 house lordships without rectify_birth_time." if rec else "STABLE across window.")}
     txt = json.dumps(out, indent=2)
-    if a.out: Path(a.out).write_text(txt, encoding="utf-8"); print(f"written: {a.out}")
+    if a.out:
+        Path(a.out).write_text(txt, encoding="utf-8")
+        print(f"written: {a.out}")
     print(txt)
 
 if __name__ == "__main__":

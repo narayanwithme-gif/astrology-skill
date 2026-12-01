@@ -111,7 +111,7 @@ def main():
     lines.append("")
 
     lines.append("## 11. Continuity")
-    lines.append(f"Artifacts: chart.json, charts.html, calculation.md, reading.md. Deterministic output; regenerate after any setting change.")
+    lines.append("Artifacts: chart.json, charts.html, calculation.md, reading.md. Deterministic output; regenerate after any setting change.")
     Path(args.out).write_text("\n".join(lines), encoding="utf-8")
     print(f"written: {args.out}")
 
