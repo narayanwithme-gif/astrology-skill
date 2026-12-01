@@ -1,2 +1,2 @@
 pyswisseph==2.10.3.2
-tzdata==2026.2
+tzdata==2026.6

@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE", "NOTICE"]
-dependencies = ["pyswisseph==2.10.3.2", "tzdata==2026.2"]
+dependencies = ["pyswisseph==2.10.3.2", "tzdata==2026.6"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Operating System :: OS Independent",
