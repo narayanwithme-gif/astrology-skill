@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-import subprocess, sys, tempfile, unittest
+import subprocess
+import sys
+import tempfile
+import unittest
 from pathlib import Path
+
 ROOT=Path(__file__).resolve().parent.parent
 
 class TemplateTests(unittest.TestCase):

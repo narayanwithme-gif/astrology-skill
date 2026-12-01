@@ -11,10 +11,17 @@ self-contained file; the PDF uses reportlab + pillow. See
 references/fortune-report.md for the contract.
 """
 from __future__ import annotations
-import argparse, html as _h, json, pathlib, re, sys
+
+import argparse
+import html as _h
+import json
+import pathlib
+import re
+import sys
 from xml.sax.saxutils import escape as _xml_escape
 
 from report_visuals import VISUAL_CSS, house_distribution, render_section, vimshottari_timeline
+
 
 def H(x):
     """Escape user text for HTML context."""
@@ -94,10 +101,12 @@ def main():
       "or": ["ଭାଗ୍ୟ ରିପୋର୍ଟ","ଆପଣଙ୍କ ଶୁଭ ଜିନିଷ","ଅଙ୍କଶାସ୍ତ୍ର ବିଶ୍ଳେଷଣ","ଲୋ ଶୁ ଗ୍ରିଡ୍ ବିଶ୍ଳେଷଣ","ଜୀବନ ପଥ ପରିଶିଷ୍ଟ"],
     }
     TH = TPL.get((args.lang or "en").lower(), TPL["en"])
-    j = chart["jyotisha"]; w = chart["western"]
+    j = chart["jyotisha"]
+    w = chart["western"]
     nak = j["moon_nakshatra"]
     safe = re.sub(r"[^A-Za-z0-9]+", "-", args.name.strip()).strip("-").upper()
-    out = pathlib.Path(args.out_dir); out.mkdir(parents=True, exist_ok=True)
+    out = pathlib.Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
     html_p = out / f"{safe}-Fortune-Report.html"
     pdf_p = out / f"{safe}-Fortune-Report.pdf"
 
@@ -106,9 +115,8 @@ def main():
     E_DATE, E_TIME, E_TZ, E_PLACE = H(b["date"]), H(b["time"]), H(b["timezone"]), H(b["place"])
     E_ASOF = H(req.get("as_of", ""))
     E_JUP_SIGN, E_W_SUN = H(j["planets"]["Sun"]["sign"]), H(w["planets"]["Sun"]["sign"])
-    E_J_ASC, E_W_ASC = H(j["ascendant"]["sign"]), H(w["ascendant"]["sign"])
+    E_J_ASC = H(j["ascendant"]["sign"])
     E_NAK, E_PAKSHA = H(nak["name"]), H(j["tithi_at_instant"]["paksha"])
-    kua_dirs = KUA_DIRS.get(kua, ("—",) * 4)
     E_KUA_LBL = H(kua_basis)
     # --- HTML (purple cover + parchment, 16 sections + Kundali + Life-Path) ---
     # The full section copy is generated from the computed numerology and
@@ -127,7 +135,8 @@ def main():
     grid_pos = {"4":0,"9":1,"2":2,"3":3,"5":4,"7":5,"8":6,"1":7,"6":8}
     cells = [""] * 9
     for d, c in num["grid_counts"].items():
-        i = grid_pos[d]; cells[i] = f"{d}<br><small>{d*c}</small>"
+        i = grid_pos[d]
+        cells[i] = f"{d}<br><small>{d*c}</small>"
     grid_html = "".join(f"<div>{c}</div>" for c in cells)
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -217,28 +226,48 @@ th{{background:#FFF1B8;width:42%}}
 
     # --- PDF ---
     try:
-        from reportlab.lib.pagesizes import A4
-        from reportlab.lib.units import mm
-        from reportlab.lib.colors import HexColor, white
         from reportlab.graphics.shapes import Drawing, Rect
-        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
-        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-        PURPLE = HexColor("#2B0A4A"); GOLD = HexColor("#C9A227"); PARCH = HexColor("#F3E6C3")
+        from reportlab.lib.colors import HexColor, white
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+        from reportlab.lib.units import mm
+        from reportlab.platypus import (
+            PageBreak,
+            Paragraph,
+            SimpleDocTemplate,
+            Spacer,
+            Table,
+            TableStyle,
+        )
+        PURPLE = HexColor("#2B0A4A")
+        GOLD = HexColor("#C9A227")
+        PARCH = HexColor("#F3E6C3")
         st = getSampleStyleSheet()
         s_t = ParagraphStyle('t', parent=st['Title'], fontSize=42, textColor=white, leading=48)
         s_h = ParagraphStyle('h', parent=st['Heading1'], fontSize=20, textColor=PURPLE)
         s_b = ParagraphStyle('b', parent=st['BodyText'], fontSize=10, leading=14)
         s_c = ParagraphStyle('c', parent=s_b, alignment=1, textColor=white)
         def cover(canvas, doc):
-            canvas.saveState(); canvas.setFillColor(PURPLE); canvas.rect(0,0,A4[0],A4[1],fill=1,stroke=0)
-            canvas.setStrokeColor(GOLD); canvas.setLineWidth(3); canvas.rect(18,18,A4[0]-36,A4[1]-36,fill=0,stroke=1); canvas.restoreState()
+            canvas.saveState()
+            canvas.setFillColor(PURPLE)
+            canvas.rect(0, 0, A4[0], A4[1], fill=1, stroke=0)
+            canvas.setStrokeColor(GOLD)
+            canvas.setLineWidth(3)
+            canvas.rect(18, 18, A4[0] - 36, A4[1] - 36, fill=0, stroke=1)
+            canvas.restoreState()
         def hdr(canvas, doc):
-            canvas.saveState(); canvas.setFillColor(PARCH); canvas.rect(0,0,A4[0],A4[1],fill=1,stroke=0)
-            canvas.setFillColor(PURPLE); canvas.rect(0,A4[1]-14*mm,A4[0],14*mm,fill=1,stroke=0)
-            canvas.setFillColor(white); canvas.setFont("Helvetica",8)
-            canvas.drawCentredString(A4[0]/2,A4[1]-9*mm,f"{args.name} · Fortune Report · {args.brand}")
-            canvas.setFillColor(PURPLE); canvas.rect(0,0,A4[0],12*mm,fill=1,stroke=0)
-            canvas.setFillColor(white); canvas.drawCentredString(A4[0]/2,5*mm,f"Page {doc.page} · For reflection only")
+            canvas.saveState()
+            canvas.setFillColor(PARCH)
+            canvas.rect(0, 0, A4[0], A4[1], fill=1, stroke=0)
+            canvas.setFillColor(PURPLE)
+            canvas.rect(0, A4[1] - 14 * mm, A4[0], 14 * mm, fill=1, stroke=0)
+            canvas.setFillColor(white)
+            canvas.setFont("Helvetica", 8)
+            canvas.drawCentredString(A4[0] / 2, A4[1] - 9 * mm, f"{args.name} · Fortune Report · {args.brand}")
+            canvas.setFillColor(PURPLE)
+            canvas.rect(0, 0, A4[0], 12 * mm, fill=1, stroke=0)
+            canvas.setFillColor(white)
+            canvas.drawCentredString(A4[0] / 2, 5 * mm, f"Page {doc.page} · For reflection only")
             canvas.restoreState()
         story = [Spacer(1,90), Paragraph("॥ ॐ श्री गणेशाय नमः ॥",s_c), Spacer(1,30), Paragraph("YOUR",s_c),
                  Paragraph("FORTUNE REPORT",ParagraphStyle('ct',parent=s_t,alignment=1)),

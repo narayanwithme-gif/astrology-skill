@@ -11,7 +11,9 @@ for each person. Person A is scored as groom/boy, person B as bride/girl
 because Varna, Vashya and Gana are directional.
 """
 from __future__ import annotations
-import argparse, json
+
+import argparse
+import json
 from pathlib import Path
 
 NAKSHATRAS = ["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"]
@@ -27,14 +29,22 @@ def varna_score(a_sign, b_sign):
 
 def _vashya_group(sign_idx, deg):
     # 0=Four-footed,1=Human,2=Water,3=Wild,4=Insect ; Sag/Cap split at 15 deg
-    if sign_idx in (0,1): return 0
-    if sign_idx in (2,5,6,10): return 1
-    if sign_idx == 3: return 2
-    if sign_idx == 4: return 3
-    if sign_idx == 7: return 4
-    if sign_idx == 8: return 1 if deg < 15 else 0
-    if sign_idx == 9: return 0 if deg < 15 else 2
-    if sign_idx == 11: return 2
+    if sign_idx in (0, 1):
+        return 0
+    if sign_idx in (2, 5, 6, 10):
+        return 1
+    if sign_idx == 3:
+        return 2
+    if sign_idx == 4:
+        return 3
+    if sign_idx == 7:
+        return 4
+    if sign_idx == 8:
+        return 1 if deg < 15 else 0
+    if sign_idx == 9:
+        return 0 if deg < 15 else 2
+    if sign_idx == 11:
+        return 2
     raise ValueError(sign_idx)
 
 VASHYA = [[2,1,1,1.5,1],[1,2,0.5,0,1],[1,0.5,2,1,1],[0,0,0,2,0],[1,1,1,0,2]]
@@ -74,22 +84,32 @@ def yoni_score(a_nak, b_nak):
 FRIEND = {"Sun":{"Moon","Mars","Jupiter"},"Moon":{"Sun","Mercury"},"Mars":{"Sun","Moon","Jupiter"},"Mercury":{"Sun","Venus"},"Jupiter":{"Sun","Moon","Mars"},"Venus":{"Mercury","Saturn"},"Saturn":{"Mercury","Venus"}}
 NEUTRAL = {"Sun":{"Mercury"},"Moon":{"Mars","Jupiter","Venus","Saturn"},"Mars":{"Venus","Saturn"},"Mercury":{"Mars","Jupiter","Saturn"},"Jupiter":{"Saturn"},"Venus":{"Mars","Jupiter"},"Saturn":{"Jupiter"}}
 def _rel(a,b):
-    if a==b: return "same"
-    if b in FRIEND.get(a,()): return "friend"
-    if b in NEUTRAL.get(a,()): return "neutral"
+    if a == b:
+        return "same"
+    if b in FRIEND.get(a, ()):
+        return "friend"
+    if b in NEUTRAL.get(a, ()):
+        return "neutral"
     return "enemy"
 def graha_maitri_score(a_sign, b_sign):
     la, lb = SIGNS_LORD[a_sign], SIGNS_LORD[b_sign]
-    if la==lb: return 5.0
+    if la == lb:
+        return 5.0
     ra, rb = _rel(la,lb), _rel(lb,la)
     # mutual friends?
-    if ra=="friend" and rb=="friend": return 5.0
+    if ra == "friend" and rb == "friend":
+        return 5.0
     pair = tuple(sorted([ra,rb]))
-    if set([ra,rb])=={"friend","neutral"}: return 4.0
-    if pair==("neutral","neutral"): return 3.0
-    if set([ra,rb])=={"friend","enemy"}: return 1.0
-    if set([ra,rb])=={"neutral","enemy"}: return 0.5
-    if pair==("enemy","enemy"): return 0.0
+    if set([ra, rb]) == {"friend", "neutral"}:
+        return 4.0
+    if pair == ("neutral", "neutral"):
+        return 3.0
+    if set([ra, rb]) == {"friend", "enemy"}:
+        return 1.0
+    if set([ra, rb]) == {"neutral", "enemy"}:
+        return 0.5
+    if pair == ("enemy", "enemy"):
+        return 0.0
     return 0.0
 
 GANA_PER_NAK = ["Deva","Manushya","Rakshasa","Manushya","Deva","Manushya","Deva","Deva","Rakshasa","Rakshasa","Manushya","Manushya","Deva","Rakshasa","Deva","Rakshasa","Deva","Rakshasa","Rakshasa","Manushya","Manushya","Deva","Rakshasa","Rakshasa","Manushya","Manushya","Deva"]
@@ -101,7 +121,6 @@ def gana_score(a_nak, b_nak):
 
 def bhakoot_score(a_sign, b_sign):
     d = (b_sign - a_sign) % 12 + 1
-    pair = tuple(sorted([d, 13-d]))  # 2-12,5-9,6-8 are symmetric complements
     # distance pair as (d, other): check set
     if {d, (a_sign-b_sign)%12+1} in [{2,12},{5,9},{6,8},{12,2},{9,5},{8,6}]:
         pass
@@ -354,7 +373,8 @@ if __name__ == "__main__":
         pa, pb = person_a.copy(), person_b.copy()
         for _c, _p in ((ca, pa), (cb, pb)):
             _mars = _c["jyotisha"]["planets"]["Mars"]["house"]
-            _p["mars_house_lagna"] = _mars; _p["mars_house_moon"] = _mars
+            _p["mars_house_lagna"] = _mars
+            _p["mars_house_moon"] = _mars
         if ashtakoota_result is not None:
             ashtakoota_result["dosha_parihara"] = evaluate_dosha_cancellations(
                 pa, pb, ashtakoota_result["breakdown"]

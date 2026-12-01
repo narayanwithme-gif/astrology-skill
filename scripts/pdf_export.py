@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Lightweight PDF export. Language-dependent headings (en/hi/hinglish/mr/or)."""
-import argparse, json
+import argparse
+import json
 from pathlib import Path
 
 HEAD = {
@@ -12,27 +13,33 @@ HEAD = {
 }
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--chart", required=True); ap.add_argument("--request", required=True)
-    ap.add_argument("--name", required=True); ap.add_argument("--lang", default="en",
-                    choices=list(HEAD.keys()))
-    ap.add_argument("--out", required=True); ap.add_argument("--reading", default=None)
+    ap.add_argument("--chart", required=True)
+    ap.add_argument("--request", required=True)
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--lang", default="en", choices=list(HEAD.keys()))
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--reading", default=None)
     a = ap.parse_args()
     chart = json.loads(Path(a.chart).read_text(encoding="utf-8"))
     req = json.loads(Path(a.request).read_text(encoding="utf-8"))
-    j = chart["jyotisha"]; nak = j["moon_nakshatra"]
+    j = chart["jyotisha"]
+    nak = j["moon_nakshatra"]
     try:
         from reportlab.lib.pagesizes import A4
-        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+        from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
         from reportlab.pdfbase import pdfmetrics
         from reportlab.pdfbase.ttfonts import TTFont
+        from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
         # Try to register DejaVu/Noto for Devanagari/Odia; fall back to Helvetica
         font = "Helvetica"
         for cand in [r"C:\Windows\Fonts\Nirmala.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"]:
             if Path(cand).exists():
                 try:
-                    pdfmetrics.registerFont(TTFont("Uni", cand)); font = "Uni"; break
-                except Exception: pass
+                    pdfmetrics.registerFont(TTFont("Uni", cand))
+                    font = "Uni"
+                    break
+                except Exception:
+                    pass
         st = getSampleStyleSheet()
         h = ParagraphStyle("h", parent=st["Heading1"], fontName=font)
         b = ParagraphStyle("b", parent=st["BodyText"], fontName=font, leading=14)

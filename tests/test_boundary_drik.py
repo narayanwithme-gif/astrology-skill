@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
-import copy, importlib.util, json, subprocess, sys, tempfile, unittest
+import copy
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parent.parent
 
 class BoundaryTests(unittest.TestCase):
@@ -16,7 +23,8 @@ class BoundaryTests(unittest.TestCase):
 
     def test_drik_ayanamsha(self):
         SPEC = importlib.util.spec_from_file_location("chart_engine", ROOT / "scripts" / "chart_engine.py")
-        eng = importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(eng)
+        eng = importlib.util.module_from_spec(SPEC)
+        SPEC.loader.exec_module(eng)
         req = json.loads((ROOT / "assets" / "request.example.json").read_text(encoding="utf-8"))
         req["settings"]["ayanamsha"] = "drik"
         r = eng.calculate(copy.deepcopy(req))

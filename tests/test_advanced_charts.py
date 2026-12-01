@@ -3,17 +3,18 @@
 """Tests for advanced chart calculations: composite, progressions, relocation."""
 
 import json
+import os
 import subprocess
+import sys
 import tempfile
 import unittest
-import sys
-import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
 
 from datetime import datetime, timedelta
 from pathlib import Path
-from chart_engine import make_chart, jd_at, parse_birth
+
+from chart_engine import jd_at, make_chart, parse_birth
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -86,7 +87,7 @@ class TestProgressions(unittest.TestCase):
 
     def test_secondary_progression_structure(self):
         """Test that progression module loads and has expected functions."""
-        from progressions import secondary_progressions, solar_return, lunar_return
+        from progressions import lunar_return, secondary_progressions, solar_return
         self.assertTrue(callable(secondary_progressions))
         self.assertTrue(callable(solar_return))
         self.assertTrue(callable(lunar_return))
@@ -97,7 +98,7 @@ class TestRelocation(unittest.TestCase):
 
     def test_relocation_structure(self):
         """Test that relocation module loads and has expected functions."""
-        from relocation import relocation_chart, astrocartography_line
+        from relocation import astrocartography_line, relocation_chart
         self.assertTrue(callable(relocation_chart))
         self.assertTrue(callable(astrocartography_line))
 

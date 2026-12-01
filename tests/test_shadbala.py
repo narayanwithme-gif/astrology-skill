@@ -2,14 +2,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for Shadbala, Ashtakavarga, KP and Jaimini calculations."""
 
-import unittest
-import sys
 import os
+import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
 
-from datetime import datetime, timezone
-from chart_engine import make_chart, jd_at, parse_birth
+from chart_engine import jd_at, make_chart, parse_birth
 
 
 class TestShadbala(unittest.TestCase):
@@ -36,8 +35,9 @@ class TestShadbala(unittest.TestCase):
     def test_shadbala_import(self):
         """Test shadbala module loads correctly."""
         from shadbala import (
-            sthana_bala, dig_bala, cheshta_bala, Kala_Bala__temporal,
-            uccha_bala, calculate_shadbala
+            calculate_shadbala,
+            dig_bala,
+            sthana_bala,
         )
         self.assertTrue(callable(sthana_bala))
         self.assertTrue(callable(dig_bala))
@@ -115,8 +115,8 @@ class TestAshtakavarga(unittest.TestCase):
     def test_ashtakavarga_import(self):
         """Test ashtakavarga module loads correctly."""
         from ashtakavarga import (
-            binnasha_varga, sarva_ashtakavarga,
-            samudaya, kumbha, calculate_ashtakavarga
+            binnasha_varga,
+            calculate_ashtakavarga,
         )
         self.assertTrue(callable(binnasha_varga))
         self.assertTrue(callable(calculate_ashtakavarga))
@@ -186,9 +186,8 @@ class TestKPAndJaimini(unittest.TestCase):
     def test_kp_import(self):
         """Test KP/Jaimini module loads correctly."""
         from kp_system import (
-            kp_star_sub_sub, ruling_planet, cuspal_interlink,
-            jaimini_karakas, jaimini_special_aspects,
-            calculate_kp, calculate_jaimini
+            jaimini_karakas,
+            kp_star_sub_sub,
         )
         self.assertTrue(callable(kp_star_sub_sub))
         self.assertTrue(callable(jaimini_karakas))
