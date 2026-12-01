@@ -225,11 +225,16 @@ function buildChart() {
   if (!svg) return;
   const cx = 200, cy = 200, rOuter = 180, rInner = 100;
 
-  svg.querySelector(".chart-ring--outer").innerHTML = `<circle cx="${cx}" cy="${cy}" r="${rOuter}"/>`;
-  svg.querySelector(".chart-ring--inner").innerHTML = `<circle cx="${cx}" cy="${cy}" r="${rInner}"/>`;
+  const outerGroup = svg.querySelector(".chart-ring--outer");
+  const innerGroup = svg.querySelector(".chart-ring--inner");
+  if (outerGroup) outerGroup.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="oklch(0.22 0.01 260)" stroke-width="1.5"/>`;
+  if (innerGroup) innerGroup.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="oklch(0.22 0.01 260)" stroke-width="0.75"/>`;
 
   const aspectsG = svg.querySelector(".chart-aspects");
   const planetsG = svg.querySelector(".chart-planets");
+  if (!aspectsG || !planetsG) return;
+  aspectsG.innerHTML = "";
+  planetsG.innerHTML = "";
   const houseAngles = Array.from({ length: 12 }, (_, i) => (i * 30 - 90) * Math.PI / 180);
 
   // house lines
