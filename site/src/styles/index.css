@@ -28,11 +28,12 @@
 
   --step--1: clamp(0.8rem, 0.76rem + 0.18vw, 0.9rem);
   --step-0:  clamp(1rem, 0.94rem + 0.28vw, 1.125rem);
-  --step-1:  clamp(1.2rem, 1.1rem + 0.45vw, 1.425rem);
-  --step-2:  clamp(1.44rem, 1.28rem + 0.7vw, 1.8rem);
-  --step-3:  clamp(1.73rem, 1.49rem + 1.06vw, 2.25rem);
-  --step-4:  clamp(2.07rem, 1.73rem + 1.55vw, 2.8rem);
-  --display: clamp(2.8rem, 1.6rem + 6vw, 7rem);
+  --step-h2: clamp(1.25rem, 1.15rem + 0.35vw, 1.56rem);
+  --step-1:  clamp(1.5rem, 1.35rem + 0.55vw, 1.95rem);
+  --step-2:  clamp(1.8rem, 1.6rem + 0.8vw, 2.44rem);
+  --step-3:  clamp(2.16rem, 1.9rem + 1.1vw, 3.05rem);
+  --step-4:  clamp(2.59rem, 2.25rem + 1.5vw, 3.81rem);
+  --display: clamp(3rem, 1.6rem + 6vw, 7rem);
 
   /* spacing */
   --gutter: clamp(1rem, 0.6rem + 1.6vw, 2.5rem);
