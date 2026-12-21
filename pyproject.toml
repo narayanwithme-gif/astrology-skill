@@ -20,7 +20,7 @@ classifiers = [
 [project.optional-dependencies]
 # The full Jyotisha catalog is intentionally opt-in: PyJHora includes large
 # desktop and geocoding dependencies, while this project's core stays small.
-vedic-full = ["PyJHora==5.0.6"]
+vedic-full = ["PyJHora==5.0.8.5"]
 
 [project.scripts]
 hermes-astrology = "chart_engine:cli"
